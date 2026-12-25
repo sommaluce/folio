@@ -94,7 +94,7 @@ enum SelfTest {
     let pages = 0;
     if (first) {
       folio.openBookById(first.id);
-      for (let i = 0; i < 60 && !pages; i++) { await wait(500); pages = [...folio.reader.pages.values()].filter((p) => p.tex).length; }
+      for (let i = 0; i < 60 && !pages; i++) { await wait(500); pages = [...(folio.reader.pages ? folio.reader.pages.values() : [])].filter((p) => p.tex).length; }
     }
     const good = !e.error && folio.metas.length === wanted && marks.length === 1 && pages > 0;
     return (good ? 'ok ' : 'BAD ') + JSON.stringify({ books: folio.metas.map((m) => m.title), marks: marks.length, pages, status: e.status(), error: e.error, gl: folio.renderer.capabilities.isWebGL2, secure: isSecureContext, visible: document.visibilityState });
