@@ -22,6 +22,7 @@ final class FolioModel: NSObject, ObservableObject, WKScriptMessageHandlerWithRe
         folder.onChange = { Task { @MainActor in FolioModel.shared.changed() } }
         #if DEBUG
         if let test = SelfTest.folder {
+            SelfTest.watch()
             try? folder.use(test, remember: false)
             return
         }

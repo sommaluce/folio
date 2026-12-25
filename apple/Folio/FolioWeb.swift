@@ -19,7 +19,7 @@ struct FolioWeb: PlatformView {
         set.setURLSchemeHandler(PageFiles(folder: model.folder), forURLScheme: PageFiles.scheme)
         set.userContentController.addScriptMessageHandler(model, contentWorld: .page, name: "folio")
         #if DEBUG
-        if let store = SelfTest.store { set.websiteDataStore = store }
+        SelfTest.prepare(set)
         #endif
         #if os(iOS)
         set.allowsInlineMediaPlayback = true
