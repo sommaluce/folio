@@ -15,6 +15,10 @@ const DB_NAME = 'folio-library';
 const DB_VERSION = 1;
 let dbp = null;
 
+// whoever keeps other devices up to date (sync/engine.js) hears of everything that is written here
+let hear = () => {};
+export const listen = (f) => (hear = f);
+
 function open() {
   if (dbp) return dbp;
   dbp = new Promise((resolve, reject) => {
@@ -77,6 +81,7 @@ export function listBooks() {
 const commit = (t) => t.commit && t.commit();
 
 export function putBook(book) {
+  hear('book', book.id);
   return tx(['books'], 'readwrite', (t) => {
     t.objectStore('books').put(book);
     commit(t);
@@ -86,6 +91,7 @@ export function putBook(book) {
 /** Save several books in one transaction. */
 export function putBooks(books) {
   if (!books.length) return Promise.resolve();
+  for (const b of books) hear('book', b.id);
   return tx(['books'], 'readwrite', (t) => {
     const s = t.objectStore('books');
     for (const b of books) s.put(b);
@@ -94,6 +100,7 @@ export function putBooks(books) {
 
 /** made: { src, srcName, map }, for a book made here. */
 export async function addBook(book, fileBlob, coverBlob, made = null) {
+  hear('book', book.id);
   return tx(['books', 'files', 'covers'], 'readwrite', (t) => {
     t.objectStore('books').put(book);
     t.objectStore('files').put({ id: book.id, blob: fileBlob, ...(made || {}) });
@@ -112,6 +119,7 @@ export function getMade(id) {
 
 /** The same book, set anew: its PDF, its places and all its marks (Map(page → strokes), or null: as they are) at once. */
 export async function resetBook(book, fileBlob, made, marks = null, coverBlob = null) {
+  hear('book', book.id);
   drop(book.id);
   dropText(book.id);
   const keys = marks
@@ -133,6 +141,7 @@ export function getCover(id) {
 }
 
 export async function deleteBook(id) {
+  await hear('gone', id);
   drop(id);
   dropText(id);
   const keys = await tx(['marks'], 'readonly', (t) =>
@@ -158,6 +167,7 @@ export async function getMarks(bookId) {
 
 export function putMarks(bookId, page, strokes) {
   const key = `${bookId}|${page}`;
+  hear('book', bookId);
   return tx(['marks'], 'readwrite', (t) => {
     const s = t.objectStore('marks');
     if (!strokes || !strokes.length) s.delete(key);

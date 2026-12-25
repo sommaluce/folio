@@ -568,6 +568,7 @@ class App {
     };
     let held = false;
     await still();
+    this.setting = true;
     try {
       await resetBook(find(), choice, {
         step,
@@ -581,6 +582,7 @@ class App {
         },
       });
     } finally {
+      this.setting = false;
       if (held) await r.reopen();
     }
     if (held) return;
@@ -1668,7 +1670,10 @@ class App {
 
 const app = new App();
 window.folio = app;
-app.init().catch((err) => {
+app.init().then(() => {
+  // in the Mac and iPad app (apple/): the same library on all your devices
+  if (window.webkit?.messageHandlers?.folio) return import('./sync/start.js').then((m) => m.start(app));
+}).catch((err) => {
   console.error(err);
   document.body.insertAdjacentHTML('beforeend', `<p style="position:fixed;left:16px;bottom:60px;font:12px monospace">Could not start: ${String(err.message || err)}</p>`);
 });
